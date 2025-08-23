@@ -33,6 +33,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.get("/",(req,res)=>{
     res.send("Welcome to Ecommerce-backend");
 })
+app.use("/auth",require("./src/routes/auth/index"))
 
 
 connectToDatabase(MONGODB_URI);

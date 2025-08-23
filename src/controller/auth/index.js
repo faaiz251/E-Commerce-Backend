@@ -1,19 +1,45 @@
-const { createUser } = require("../../repositories/auth");
-const { asyncHandler } = require("../../utils/asyncHandler");
-const ApiResponse = require("../../utils/apiResponse/index")
+const {
+  createUser,
+  loginUser,
+  deleteUser,
+} = require("../../repositories/auth");
+const { asyncHandler } = require("../../utils/asyncHandler/index");
+const ApiResponse = require("../../utils/apiResponse/index");
 
-exports.register = asyncHandler(async(req,res)=>{
-    const {name,email,password} = req.body;
-    
-    const result = await createUser(name,email,password);
+exports.register = asyncHandler(async (req, res) => {
+  const { name, email, password } = req.body;
 
-    const {message,data,statusCode} = result
+  const result = await createUser(name, email, password);
 
-    return res.status(statusCode).json(new ApiResponse(statusCode,data,message))
-})
+  const { message, data, statusCode } = result;
 
-exports.login = asyncHandler(async(req,res)=>{
-    const {email,password} = req.body;
+  return res
+    .status(statusCode)
+    .json(new ApiResponse(statusCode, data, message));
+});
 
-    const result = await 
-})
+exports.login = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
+
+  const result = await loginUser(email, password);
+
+  const { message, statusCode, data } = result;
+
+  return res
+    .status(statusCode)
+    .json(new ApiResponse(statusCode, data, message));
+});
+
+exports.deleteUser = asyncHandler(async (req, res) => {
+  const { email, id } = req.body;
+
+  const result = await deleteUser(email, id);
+
+  const { message, statusCode, data } = result;
+
+  return res
+    .status(statusCode)
+    .json(new ApiResponse(statusCode, data, message));
+});
+
+

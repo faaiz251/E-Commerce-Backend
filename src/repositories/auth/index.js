@@ -1,4 +1,6 @@
-const { User } = require("../../model/userModel")
+const { User } = require("../../model/userModel/index")
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 exports.createUser = async (name,email,password) =>{
     if(!name||!email||!password){
@@ -8,7 +10,33 @@ exports.createUser = async (name,email,password) =>{
             statusCode:400
         }
     }
-    return await User.create({name:name,email:email,password:password});
+    const hashedPassword = await bcrypt.hash(password,10);
+    if(!hashedPassword){
+        return {
+            data:null,
+            message:"Password not hashed",
+            statusCode:400
+        }
+    }
+
+    let user = await this.checkExistingUser(email);
+
+    if(user){
+        return {
+            data:null,
+            message:"Already Registered",
+            statusCode:400
+        }
+    }
+
+    user = await User.create({name:name,email:email,password:hashedPassword});
+
+
+    return {
+        data:user,
+        message:"Registerd",
+        statusCode:201
+    }
 }
 
 exports.checkExistingUser = async (email) =>{
@@ -41,3 +69,41 @@ exports.deleteUser = async (email,id) =>{
     }
 }
 
+exports.loginUser = async (email,password)=>{
+    if(!email||!password){
+        return {
+            data:null,
+            message:"Required fields are missing",
+            statusCode:400
+        }
+    }
+
+    const user = await User.findOne({email:email});
+
+    if(!user){
+        return {
+            data:null,
+            message:"User does not exists",
+            statusCode:404
+        }
+    }
+
+    const passwordCheck = await bcrypt.compare(password,user.password);
+
+    if(!passwordCheck){
+        return {
+            data:null,
+            message:"User does not Exists",
+            statusCode:400
+        }
+    }
+
+
+    const token = await jwt.sign({id:user.id},process.env.SECRET);
+
+    return {
+        data:token,
+        message:"Logged In",
+        statusCode:200
+    }
+}
